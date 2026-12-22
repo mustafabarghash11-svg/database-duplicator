@@ -1,12 +1,25 @@
-// SPA mode: Cloudflare plugin disabled, TanStack Start configured to output a static
-// _shell.html so the app deploys to Vercel/Netlify/any static host.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { nitro } from "nitro/vite";
 
 export default defineConfig({
-  cloudflare: false,
   tanstackStart: {
-    spa: {
-      enabled: true,
+    server: {
+      entry: "server",
     },
+    prerender: {
+      enabled: true,
+      autoSubfolderIndex: true,
+      autoStaticPathsDiscovery: true,
+      crawlLinks: true,
+    },
+  },
+  vite: {
+    plugins: [
+      // إجبار Nitro على استخدام Node.js Server بدلاً من Cloudflare
+      // حتى يعمل خادم المعاينة أثناء الـ prerender على Vercel
+      nitro({
+        preset: "node-server",
+      }),
+    ],
   },
 });
